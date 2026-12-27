@@ -32,8 +32,11 @@ pub fn configure_socket() -> Option<libcfd::ConfigureSocket> {
     panic!("LIBCFD_LIVE_BIND_DEVICE={device} is only supported on Linux")
 }
 
-/// Initializes a tracing subscriber once; safe to call from every test.
+/// Sets up rustls and tracing. Safe to call from every test.
 pub fn initialize_logging() {
+    #[cfg(all(feature = "ring", feature = "aws-lc-rs"))]
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+
     let level = std::env::var("RUST_LOG")
         .ok()
         .and_then(|value| value.parse().ok())

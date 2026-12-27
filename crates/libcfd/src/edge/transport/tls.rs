@@ -2,7 +2,7 @@
 //! transports.
 
 use crate::edge::transport::roots;
-use crate::error::Result;
+use crate::error::{Error, Result};
 
 /// Builds a `rustls::ClientConfig` trusting the optional system CA PEM bundle (on
 /// Unix-like systems), bundled Cloudflare origin roots, bundled
@@ -28,7 +28,8 @@ pub(crate) fn tls_client_configuration(
     {
         store.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
     }
-    Ok(rustls::ClientConfig::builder()
+    Ok(crate::crypto::client_configuration_builder()
+        .map_err(|error| Error::tls(error.to_string()))?
         .with_root_certificates(store)
         .with_no_client_auth())
 }

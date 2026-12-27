@@ -67,14 +67,26 @@
 //! | `quick-tunnel` | ✓ | [`QuickTunnel`] and [`create_quick_tunnel`] |
 //! | `named-tunnel` | ✓ | [`NamedTunnel`] from credentials files or connector tokens |
 //! | `quic-edge` | ✓ | QUIC transport (enables `quic-edge-quinn`) |
-//! | `quic-edge-quinn` | ✓ | QUIC transport using quinn (pure-Rust rustls/ring) |
+//! | `quic-edge-quinn` | ✓ | QUIC transport using quinn and rustls |
+//! | `ring` | ✓ | Use the ring provider for rustls |
+//! | `aws-lc-rs` | | Use the aws-lc-rs provider for rustls |
 //! | `h2-edge` | ✓ | HTTP/2 transport |
 //! | `quic-edge-quiche` | | QUIC transport using quiche (BoringSSL); replaces quinn when enabled |
 //! | `axum-origin` | | `AxumOrigin` adapter for axum routers (HTTP only) |
 //!
 //! [`EdgeConnector`] requires at least one tunnel feature and one transport.
 //! [`Transport::Auto`] falls back from QUIC to HTTP/2 and requires both.
+//! The quick tunnel API, quinn and HTTP/2 require a rustls provider.
+//! libcfd uses the process-wide default provider if one is installed, then
+//! `aws-lc-rs` if enabled, then `ring`.
+//!
+//! With rustls older than 0.23.48, `aws-lc-rs` prefers post-quantum key exchange
+//! only if rustls's `prefer-post-quantum` feature is enabled, and libcfd does not
+//! enable it. Newer versions always prefer it.
 
+// Only builds that use rustls need a provider; quiche brings its own TLS.
+#[cfg(any(feature = "quick-tunnel", h2_any, all(edge_connection, quic_quinn)))]
+mod crypto;
 // Transports require a tunnel identity, so build.rs gates edge behind edge_connection.
 #[cfg(edge_connection)]
 pub mod edge;

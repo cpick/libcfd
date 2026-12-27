@@ -1,5 +1,4 @@
-//! QUIC connection to the Cloudflare edge, built on quinn with the
-//! pure-Rust rustls/ring crypto provider.
+//! QUIC connection to the Cloudflare edge, built on quinn with rustls.
 //!
 //! quinn owns the UDP socket and driver tasks; this module adapts its
 //! stream handles to the `futures_io` traits the RPC client and request

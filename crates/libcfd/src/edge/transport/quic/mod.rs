@@ -2,8 +2,7 @@
 //!
 //! Two backends are available, selected by feature:
 //!
-//! - `quic-edge-quinn` (default, implied by `quic-edge`): quinn with the
-//!   pure-Rust rustls/ring crypto provider;
+//! - `quic-edge-quinn` (default, implied by `quic-edge`): quinn with rustls.
 //! - `quic-edge-quiche`: quiche with its BoringSSL backend.
 //!
 //! Feature flags may coexist, but only one backend is selected: enabling

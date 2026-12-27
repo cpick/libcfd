@@ -14,7 +14,12 @@ categories.workspace = true
 features = ["axum-origin"]
 
 [features]
-default = ["quick-tunnel", "named-tunnel", "quic-edge", "h2-edge"]
+default = ["quick-tunnel", "named-tunnel", "quic-edge", "h2-edge", "ring"]
+# rustls crypto provider for the quick tunnel API, quinn and HTTP/2 transports: enable at least one.
+# An installed process-wide default wins, then `aws-lc-rs`, then `ring`.
+ring = ["rustls?/ring", "tokio-rustls?/ring", "quinn?/rustls-ring"]
+# aws-lc-rs supports post-quantum key exchange, which rustls deprecated ring for lacking.
+aws-lc-rs = ["rustls?/aws_lc_rs", "tokio-rustls?/aws_lc_rs", "quinn?/rustls-aws-lc-rs"]
 # Quick Tunnel support: the trycloudflare.com HTTP API client and `QuickTunnel`.
 quick-tunnel = [
     "dep:rustls",
@@ -28,7 +33,7 @@ quick-tunnel = [
 ]
 # Named Tunnel support: `NamedTunnel` and the credentials-file loader.
 named-tunnel = ["dep:serde", "dep:serde_json", "dep:uuid"]
-# QUIC edge transport. Defaults to the quinn backend (pure-Rust rustls/ring);
+# QUIC edge transport. Defaults to the quinn backend (rustls with `ring` or `aws-lc-rs`);
 # enable `quic-edge-quiche` to use quiche (BoringSSL via `boring`) instead.
 # The backends are mutually exclusive: quiche wins when both are enabled.
 quic-edge = ["quic-edge-quinn"]
@@ -60,8 +65,8 @@ h2 = { version = "0.4", optional = true }
 http = "1.5"
 libcfd-rpc = { version = "0.4.1", path = "../libcfd-rpc" }
 quiche = { version = "0.30.2", optional = true }
-quinn = { version = "0.11.11", default-features = false, features = ["runtime-tokio", "rustls-ring", "futures-io"], optional = true }
-rustls = { version = "0.23", optional = true, default-features = false, features = ["logging", "ring", "std", "tls12"] }
+quinn = { version = "0.11.11", default-features = false, features = ["runtime-tokio", "futures-io"], optional = true }
+rustls = { version = "0.23", optional = true, default-features = false, features = ["logging", "std", "tls12"] }
 rustls-pki-types = { version = "1.15", optional = true }
 serde = { version = "1.0", features = ["derive"], optional = true }
 serde_json = { version = "1.0", optional = true }
@@ -69,7 +74,7 @@ sha1 = "0.11"
 socket2 = { version = "0.6", optional = true }
 thiserror = "2.0"
 tokio = { version = "1.53", default-features = false, features = ["net", "rt", "time", "io-util", "sync", "macros", "fs"] }
-tokio-rustls = { version = "0.26", optional = true, default-features = false, features = ["logging", "ring", "tls12"] }
+tokio-rustls = { version = "0.26", optional = true, default-features = false, features = ["logging", "tls12"] }
 tower = { version = "0.5", optional = true }
 tracing = "0.1"
 uuid = { version = "1.24", default-features = false, optional = true }
@@ -78,12 +83,12 @@ webpki-roots = { version = "1.0.10", optional = true }
 [dev-dependencies]
 fs2 = "0.4"
 futures-util = { version = "0.3", default-features = false, features = ["sink"] }
-rustls = { version = "0.23", default-features = false, features = ["logging", "ring", "std", "tls12"] }
+rustls = { version = "0.23", default-features = false, features = ["logging", "std", "tls12"] }
 rustls-pki-types = "1.15"
 serde_json = "1.0"
 socket2 = { version = "0.6", features = ["all"] }
 tokio = { version = "1.53", features = ["rt-multi-thread", "signal"] }
-tokio-rustls = { version = "0.26", default-features = false, features = ["logging", "ring", "tls12"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["logging", "tls12"] }
 tokio-tungstenite = { version = "0.30", default-features = false }
 tokio-util = { version = "0.7", features = ["compat"] }
 tracing-subscriber = "0.3"

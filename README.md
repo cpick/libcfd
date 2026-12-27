@@ -110,12 +110,22 @@ If a responder is dropped without sending anything, the request fails with an er
 | `quick-tunnel` | ✓ | Quick tunnels via trycloudflare.com |
 | `named-tunnel` | ✓ | Named tunnels from credentials files or connector tokens |
 | `quic-edge` | ✓ | QUIC transport; enables `quic-edge-quinn` |
-| `quic-edge-quinn` | ✓ | QUIC using quinn and rustls (pure Rust) |
+| `quic-edge-quinn` | ✓ | QUIC using quinn and rustls |
+| `ring` | ✓ | Use the ring provider for rustls |
+| `aws-lc-rs` | | Use the aws-lc-rs provider for rustls |
 | `h2-edge` | ✓ | HTTP/2 transport |
 | `quic-edge-quiche` | | QUIC transport using quiche (BoringSSL); replaces quinn when enabled |
 | `axum-origin` | | `AxumOrigin` adapter for axum routers (HTTP only) |
 
 Automatic QUIC-to-HTTP/2 fallback (`Transport::Auto`) requires both transports. The quiche backend needs cmake and libclang to build BoringSSL.
+
+The quick tunnel API, quinn and HTTP/2 require a rustls provider. To use `aws-lc-rs` alone, disable default features and enable `aws-lc-rs` alongside your tunnel and transport features. libcfd uses the process-wide default provider if your application has installed one with `rustls::crypto::CryptoProvider::install_default`, then `aws-lc-rs` if enabled, then `ring`.
+
+`aws-lc-rs` supports post-quantum key exchange. rustls 0.23.48 and newer prefer it. Older versions offer it last unless rustls's own `prefer-post-quantum` feature is enabled, which libcfd does not do for you. If your lock file holds an older rustls, update it or add this to your application:
+
+```toml
+rustls = { version = "0.23", default-features = false, features = ["prefer-post-quantum"] }
+```
 
 ## Shutdown
 

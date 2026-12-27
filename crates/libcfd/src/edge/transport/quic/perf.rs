@@ -93,6 +93,10 @@ struct Edge {
 /// optionally through a relay that adds `one_way` latency each way.
 async fn connect(one_way: Option<Duration>) -> Edge {
     use rustls_pki_types::pem::PemObject;
+    // The server side below uses rustls's own provider selection, which needs
+    // an explicit choice when both providers are enabled.
+    #[cfg(all(feature = "ring", feature = "aws-lc-rs"))]
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let (ca_pem, certificate_pem, key_pem) = certificate();
     let certificates = rustls_pki_types::CertificateDer::pem_slice_iter(&certificate_pem)
         .collect::<Result<Vec<_>, _>>()

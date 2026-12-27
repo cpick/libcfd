@@ -88,7 +88,7 @@ impl Error {
         Self::Edge(crate::edge::Error::Quic(message.into()))
     }
 
-    #[cfg(all(quic_any, quic_quiche))]
+    #[cfg(edge_connection)]
     pub(crate) fn tls(message: impl Into<String>) -> Self {
         Self::Edge(crate::edge::Error::Tls(message.into()))
     }
